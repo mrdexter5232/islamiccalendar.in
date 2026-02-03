@@ -3,374 +3,425 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Islamic Roman Urdu Calendar (Detailed)</title>
+    <meta name="description" content="Official Islamic Calendar 2026-2050 by Imam Jafar. Accurate Hijri dates, Prayer times info, and detailed Islamic events in Roman Urdu.">
+    <meta name="keywords" content="Islamic Calendar, Hijri Calendar, Shab-e-Meraj, Shab-e-Baraat, Ramadan 2026, Eid Dates, Imam Jafar, islamiccalendar.in">
+    <meta name="author" content="Imam Jafar">
+    <meta property="og:title" content="Islamic Calendar | islamiccalendar.in">
+    <meta property="og:description" content="Detailed Islamic Roman Urdu Calendar with Quran & Hadith references.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1555677026-c225015e109d?q=80&w=1200">
+    
+    <title>Islamic Calendar 2026-2050 | islamiccalendar.in</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
     
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <!-- Placeholder Comments -->
-    <!-- Application Structure: 
-         - Logic: 2026-2050 Hijri Calculation.
-         - Data: Hardcoded Roman Urdu descriptions from Quran/Hadith for specific events.
-         - UI: Clean Dashboard with focus on Islamic Dates.
-    -->
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. NO External APIs. -->
-
     <style>
         body {
             font-family: 'Noto Sans', sans-serif;
-            background-color: #f5f5f4; /* stone-100 */
+            background-color: #f0fdf4; /* emerald-50 slightly modified */
         }
-        .chart-container {
+        .arabic-font {
+            font-family: 'Amiri', serif;
+        }
+        /* Smooth Scrolling & Scrollbar */
+        html { scroll-behavior: smooth; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #10b981; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #059669; }
+        
+        /* Ad Placeholder Styling */
+        .ad-slot {
+            background-color: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 0.5rem;
+            margin: 1.5rem 0;
+            overflow: hidden;
             position: relative;
-            width: 100%;
-            height: 250px;
         }
-        .calendar-cell {
-            transition: all 0.2s ease;
-        }
-        .calendar-cell:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        .ad-slot::after { content: "Ads by Google"; position: absolute; bottom: 2px; right: 4px; font-size: 8px; }
+
+        /* Calendar Styles */
+        .calendar-cell { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .calendar-cell:active { transform: scale(0.95); }
+        .calendar-cell.selected {
+            background-color: #d1fae5;
+            border-color: #059669;
+            box-shadow: inset 0 0 0 2px #059669;
             z-index: 10;
         }
-        .calendar-cell.selected {
-            border: 2px solid #059669; /* emerald-600 */
-            background-color: #ecfdf5; /* emerald-50 */
-        }
-        .holiday-dot {
-            height: 6px;
-            width: 6px;
-            border-radius: 50%;
-            display: inline-block;
-        }
         
-        /* Custom Scrollbar */
-        .custom-scrollbar {
-            scrollbar-width: thin;
-            scrollbar-color: #cbd5e1 #f1f1f1;
-        }
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: #f1f1f1; 
-            border-radius: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #cbd5e1; 
-            border-radius: 4px;
+        /* Glassmorphism for Header */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
     </style>
 </head>
-<body class="text-slate-800">
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
 
-    <!-- App Container -->
-    <div class="max-w-7xl mx-auto p-3 md:p-6 space-y-6">
-
-        <!-- Header -->
-        <header class="bg-white rounded-2xl shadow-sm p-5 flex flex-col md:flex-row justify-between items-center border-b-4 border-emerald-600">
-            <div>
-                <h1 class="text-2xl md:text-3xl font-bold text-slate-800">Islamic Calendar <span class="text-emerald-600">Roman Urdu</span></h1>
-                <p class="text-slate-500 text-sm mt-1">2026 - 2050 | Hijri, Gregorian & Islamic Events</p>
+    <!-- Navbar -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50 border-b border-emerald-100">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">☪️</span>
+                <div class="leading-tight">
+                    <h1 class="text-lg font-bold text-slate-800 tracking-tight">islamiccalendar.in</h1>
+                    <p class="text-[10px] text-emerald-600 font-bold uppercase tracking-widest">By Imam Jafar</p>
+                </div>
             </div>
-            <div class="mt-4 md:mt-0 w-full md:w-auto">
-                <div class="flex items-center justify-between md:justify-end gap-3 bg-emerald-50 p-2 rounded-lg">
-                    <span class="text-xs text-emerald-800 font-bold uppercase tracking-wide">Saal (Year):</span>
-                    <select id="yearSelect" class="font-bold text-lg text-emerald-800 bg-transparent border-none cursor-pointer focus:ring-0 outline-none">
-                        <!-- Populated by JS -->
-                    </select>
+            <div class="hidden md:flex items-center gap-4 text-sm font-medium text-slate-600">
+                <a href="#" class="hover:text-emerald-600 transition">Home</a>
+                <a href="#events" class="hover:text-emerald-600 transition">Islamic Events</a>
+                <a href="#details" class="hover:text-emerald-600 transition">Details</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto p-3 md:p-6">
+
+        <!-- AdSense: Top Leaderboard -->
+        <div class="ad-slot h-24 w-full">Top Banner Ad (Responsive)</div>
+
+        <!-- Hero Section -->
+        <header class="relative rounded-3xl overflow-hidden shadow-xl text-white mb-8 group">
+            <div class="absolute inset-0 bg-black/40 z-10 group-hover:bg-black/30 transition duration-700"></div>
+            <img id="headerImage" src="https://images.unsplash.com/photo-1542385368-42289c02450e?q=80&w=1200&auto=format&fit=crop" 
+                 alt="Islamic Architecture" 
+                 class="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition duration-1000">
+            
+            <div class="relative z-20 p-6 md:p-12 flex flex-col md:flex-row justify-between items-end md:items-center gap-6">
+                <div class="space-y-2">
+                    <span class="bg-emerald-500/80 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border border-white/20">2026 - 2050 Edition</span>
+                    <h2 class="text-3xl md:text-5xl font-bold leading-tight">Hijri & Gregorian <br><span class="text-emerald-300">Calendar</span></h2>
+                    <p class="text-emerald-50 text-sm md:text-lg max-w-lg">
+                        Rajab, Shaban, Ramzan aur deegar maheeno ki fazail aur dates.<br> 
+                        <span class="italic opacity-90">"Beshaq mahino ki ginti Allah ke nazdeek barah hai."</span>
+                    </p>
+                </div>
+                
+                <!-- Year Select Box -->
+                <div class="glass-panel p-4 rounded-2xl flex flex-col items-center min-w-[140px] shadow-lg">
+                    <label class="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Select Year</label>
+                    <div class="relative">
+                        <select id="yearSelect" class="bg-transparent text-3xl font-bold text-emerald-700 border-none outline-none cursor-pointer focus:ring-0 text-center w-full appearance-none pr-4">
+                            <!-- JS populates -->
+                        </select>
+                        <span class="absolute right-0 top-1/2 -translate-y-1/2 text-emerald-400 pointer-events-none">▼</span>
+                    </div>
                 </div>
             </div>
         </header>
 
-        <!-- Main Content Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-            <!-- Left Col: Calendar Controls & Grid (Span 2) -->
-            <div class="lg:col-span-2 space-y-5">
+            <!-- Left: Calendar & Grid (Span 8) -->
+            <div class="lg:col-span-8 space-y-6">
                 
-                <!-- Controls -->
-                <div class="flex flex-row justify-between items-center bg-white p-4 rounded-xl shadow-sm">
-                    <button id="prevMonth" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700 font-medium transition text-sm md:text-base">
-                        &larr; Pichla
+                <!-- Navigation & Month Display -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex justify-between items-center sticky top-16 z-30 md:static">
+                    <button id="prevMonth" class="p-2 md:px-5 md:py-2.5 bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 rounded-xl transition font-bold shadow-sm border border-slate-200">
+                        &larr; <span class="hidden sm:inline">Pichla</span>
                     </button>
-                    <h2 id="currentMonthLabel" class="text-xl md:text-2xl font-bold text-slate-800">January 2026</h2>
-                    <button id="nextMonth" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700 font-medium transition text-sm md:text-base">
-                        Agla &rarr;
+                    <div class="text-center">
+                        <h2 id="currentMonthLabel" class="text-xl md:text-3xl font-bold text-slate-800">January 2026</h2>
+                        <p id="currentHijriMonthLabel" class="text-sm text-emerald-600 font-medium mt-1">Rajab 1447</p>
+                    </div>
+                    <button id="nextMonth" class="p-2 md:px-5 md:py-2.5 bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 rounded-xl transition font-bold shadow-sm border border-slate-200">
+                        <span class="hidden sm:inline">Agla</span> &rarr;
                     </button>
                 </div>
 
                 <!-- Calendar Grid -->
-                <div class="bg-white rounded-xl shadow-sm overflow-hidden p-2 md:p-4">
-                    <!-- Weekdays Header -->
-                    <div class="grid grid-cols-7 mb-2 text-center border-b border-slate-100 pb-2">
-                        <div class="flex flex-col"><span class="text-red-500 font-bold text-sm">Sun</span><span class="text-xs text-slate-400">Itwar</span></div>
-                        <div class="flex flex-col"><span class="text-slate-600 font-bold text-sm">Mon</span><span class="text-xs text-slate-400">Peer</span></div>
-                        <div class="flex flex-col"><span class="text-slate-600 font-bold text-sm">Tue</span><span class="text-xs text-slate-400">Mangal</span></div>
-                        <div class="flex flex-col"><span class="text-slate-600 font-bold text-sm">Wed</span><span class="text-xs text-slate-400">Budh</span></div>
-                        <div class="flex flex-col"><span class="text-slate-600 font-bold text-sm">Thu</span><span class="text-xs text-slate-400">Jumeraat</span></div>
-                        <div class="flex flex-col"><span class="text-emerald-600 font-bold text-sm">Fri</span><span class="text-xs text-slate-400">Juma</span></div>
-                        <div class="flex flex-col"><span class="text-slate-600 font-bold text-sm">Sat</span><span class="text-xs text-slate-400">Hafta</span></div>
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden">
+                    <!-- Weekdays -->
+                    <div class="grid grid-cols-7 text-center bg-slate-50/80 border-b border-slate-200 py-4">
+                        <div class="flex flex-col"><span class="text-red-500 font-bold text-sm">Sun</span><span class="text-[10px] uppercase text-slate-400 font-bold tracking-wide">Itwar</span></div>
+                        <div class="flex flex-col"><span class="text-slate-700 font-bold text-sm">Mon</span><span class="text-[10px] uppercase text-slate-400 font-bold tracking-wide">Peer</span></div>
+                        <div class="flex flex-col"><span class="text-slate-700 font-bold text-sm">Tue</span><span class="text-[10px] uppercase text-slate-400 font-bold tracking-wide">Mangal</span></div>
+                        <div class="flex flex-col"><span class="text-slate-700 font-bold text-sm">Wed</span><span class="text-[10px] uppercase text-slate-400 font-bold tracking-wide">Budh</span></div>
+                        <div class="flex flex-col"><span class="text-slate-700 font-bold text-sm">Thu</span><span class="text-[10px] uppercase text-slate-400 font-bold tracking-wide">Jumeraat</span></div>
+                        <div class="flex flex-col"><span class="text-emerald-600 font-bold text-sm">Fri</span><span class="text-[10px] uppercase text-slate-400 font-bold tracking-wide">Juma</span></div>
+                        <div class="flex flex-col"><span class="text-slate-700 font-bold text-sm">Sat</span><span class="text-[10px] uppercase text-slate-400 font-bold tracking-wide">Hafta</span></div>
                     </div>
-                    
-                    <!-- Days Grid -->
-                    <div id="calendarGrid" class="grid grid-cols-7 gap-1 md:gap-2">
+
+                    <!-- Days -->
+                    <div id="calendarGrid" class="grid grid-cols-7 bg-slate-100 gap-px border-b border-slate-100">
                         <!-- JS generated cells -->
                     </div>
                 </div>
 
-                <!-- Upcoming Islamic Events Summary -->
-                <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-5">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center gap-2">
-                            <div class="bg-emerald-600 text-white w-8 h-8 flex items-center justify-center rounded-full font-bold">☪</div>
-                            <h3 class="text-lg font-bold text-emerald-900">Aham Deeni Raatein & Din</h3>
+                <!-- AdSense: In-Feed Mobile -->
+                <div class="block lg:hidden ad-slot h-20 w-full">Mobile Banner Ad</div>
+
+                <!-- Upcoming Events (Cards) -->
+                <section id="events" class="bg-white rounded-2xl shadow-sm p-6 border border-slate-100">
+                    <div class="flex items-center gap-3 mb-5 border-b border-slate-100 pb-3">
+                        <div class="bg-emerald-100 text-emerald-700 p-2 rounded-lg">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         </div>
-                        <span class="text-xs text-emerald-600 bg-white px-2 py-1 rounded border border-emerald-200">Chand par mabni</span>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800">Aham Deeni Raatein & Din</h3>
+                            <p class="text-xs text-slate-500">Rajab, Shaban, Ramzan Highlights</p>
+                        </div>
                     </div>
                     
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-60 overflow-y-auto custom-scrollbar pr-1" id="eidCardsContainer">
-                        <!-- Populated dynamically -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto custom-scrollbar pr-2" id="eidCardsContainer">
+                        <!-- Dynamic Cards -->
                     </div>
-                </div>
-
+                </section>
             </div>
 
-            <!-- Right Col: Detail View (Span 1) -->
-            <div class="space-y-6">
+            <!-- Right: Details & Stats (Span 4) -->
+            <aside class="lg:col-span-4 space-y-6" id="details">
 
-                <!-- Selected Day Details Panel -->
-                <div id="detailPanel" class="bg-white rounded-xl shadow-lg p-5 border-t-8 border-indigo-500 sticky top-6">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Tafseel (Detail)</h3>
-                        <span class="text-xs text-indigo-500 font-bold bg-indigo-50 px-2 py-1 rounded">Selected Date</span>
+                <!-- Detailed Info Card -->
+                <div id="detailPanel" class="bg-white rounded-2xl shadow-xl border-t-4 border-emerald-500 overflow-hidden sticky top-6 transition-all duration-300">
+                    <!-- Dynamic Image Header -->
+                    <div class="relative h-32 w-full overflow-hidden group">
+                        <img id="detailImage" src="https://images.unsplash.com/photo-1519817650390-64a93db51149?q=80&w=600" 
+                             class="w-full h-full object-cover transition duration-700 group-hover:scale-110" alt="Islamic Art">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                        <div class="absolute bottom-3 left-4 text-white">
+                            <p class="text-[10px] uppercase font-bold tracking-widest text-emerald-300 mb-1">Tafseel (Details)</p>
+                            <h2 id="detailDayName" class="text-2xl font-bold leading-none">Monday</h2>
+                        </div>
                     </div>
-                    
-                    <!-- Primary Date -->
-                    <div class="flex justify-between items-end border-b pb-4 mb-4">
+
+                    <div class="p-5 space-y-5">
+                        <!-- Dates Row -->
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p id="detailDateGregorian" class="text-3xl font-light text-slate-800 tracking-tight">1 <span class="font-bold">Jan</span> 2026</p>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="text-lg">📅</span>
+                                    <p id="detailHijriEn" class="text-lg font-bold text-emerald-700 font-serif">11 Rajab 1447</p>
+                                </div>
+                            </div>
+                            <div class="text-center bg-slate-50 p-2 rounded-xl border border-slate-100 shadow-inner">
+                                <canvas id="moonCanvas" width="45" height="45"></canvas>
+                                <p class="text-[9px] text-slate-400 mt-1 uppercase tracking-wide">Moon</p>
+                            </div>
+                        </div>
+
+                        <!-- Divider -->
+                        <div class="h-px bg-slate-100 w-full"></div>
+
+                        <!-- Content Area -->
                         <div>
-                            <div id="detailDayName" class="text-lg text-indigo-600 font-semibold">Monday</div>
-                            <div id="detailDateGregorian" class="text-3xl font-bold text-slate-800">1 Jan</div>
-                            <div id="detailYear" class="text-xl text-slate-400">2026</div>
-                        </div>
-                        <div class="text-right">
-                             <div class="flex flex-col items-center">
-                                <canvas id="moonCanvas" width="60" height="60"></canvas>
-                                <p class="text-[10px] text-center text-slate-400 mt-1">Chaand</p>
-                             </div>
-                        </div>
-                    </div>
-
-                    <!-- Alternate Calendars -->
-                    <div class="space-y-3 mb-6">
-                        <div class="bg-emerald-50 p-3 rounded-lg border-l-4 border-emerald-500">
-                            <p class="text-xs text-emerald-800 font-bold uppercase">Hijri (Islami)</p>
-                            <p id="detailHijriEn" class="text-lg text-emerald-900 font-bold mt-1">--</p>
-                        </div>
-                        <div class="bg-orange-50 p-3 rounded-lg border-l-4 border-orange-500">
-                            <p class="text-xs text-orange-800 font-bold uppercase">Saka (Indian)</p>
-                            <p id="detailSaka" class="text-sm text-orange-900 font-medium mt-1">--</p>
-                        </div>
-                    </div>
-
-                    <!-- Events & Quran/Hadith Detail -->
-                    <div>
-                        <h4 class="font-bold text-slate-700 mb-2 border-b border-slate-100 pb-1">Fazail o Waqiyaat</h4>
-                        <div id="detailEvents" class="space-y-3 max-h-80 overflow-y-auto custom-scrollbar pr-1">
-                            <!-- Populated by JS -->
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-sm font-bold text-slate-500 uppercase tracking-wide">Fazail o Waqiyaat</h4>
+                                <span class="text-xs text-emerald-500 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">Quran & Hadith</span>
+                            </div>
+                            <div id="detailEvents" class="space-y-3 max-h-[350px] overflow-y-auto custom-scrollbar pr-1">
+                                <!-- JS Populated -->
+                                <p class="text-sm text-slate-400 italic p-2 text-center">Taareekh muntakhab karein (Select a date).</p>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Holiday Distribution Chart -->
-                <div class="bg-white rounded-xl shadow-sm p-5">
-                    <h3 class="font-bold text-slate-700 mb-2">Chuttiyon Ka Jaiza</h3>
-                    <div class="chart-container">
+                <!-- AdSense: Sidebar Square -->
+                <div class="ad-slot h-[250px] w-full">Square Ad (Sidebar)</div>
+
+                <!-- Stats Chart -->
+                <div class="bg-white rounded-2xl shadow-sm p-5 border border-slate-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-sm text-slate-700 uppercase tracking-wide">Saalana Jaiza</h3>
+                        <span class="text-xs text-slate-400">2026 Stats</span>
+                    </div>
+                    <div class="relative h-48 w-full">
                         <canvas id="holidayChart"></canvas>
                     </div>
                 </div>
 
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-12 mt-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="md:col-span-2">
+                <h3 class="text-white font-bold text-xl mb-4 flex items-center gap-2">
+                    <span>🕌</span> islamiccalendar.in
+                </h3>
+                <p class="text-sm leading-relaxed mb-4 max-w-sm">
+                    Imam Jafar ki taraf se ek koshish taake Musalman bhai behen asani se Hijri tareekhein aur Islami tehwaar dekh sakein. 
+                    Isme Shab-e-Meraj, Baraat, aur Eideen ki sahi maloomat shamil hai.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="text-slate-400 hover:text-white transition">Privacy</a>
+                    <a href="#" class="text-slate-400 hover:text-white transition">Contact</a>
+                    <a href="#" class="text-slate-400 hover:text-white transition">About Imam Jafar</a>
+                </div>
+            </div>
+            
+            <div>
+                <h4 class="text-white font-bold mb-4 uppercase text-xs tracking-widest">Quick Links</h4>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#" class="hover:text-emerald-400 transition">Aaj Ki Tareekh</a></li>
+                    <li><a href="#" class="hover:text-emerald-400 transition">Ramzan Timetable</a></li>
+                    <li><a href="#" class="hover:text-emerald-400 transition">Hajj Guide</a></li>
+                    <li><a href="#" class="hover:text-emerald-400 transition">Zakat Calculator</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold mb-4 uppercase text-xs tracking-widest">Updates</h4>
+                <p class="text-xs mb-3">Nayi updates ke liye visit karte rahein.</p>
+                <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                    <p class="text-xs text-emerald-400 font-bold">Next Big Event:</p>
+                    <p class="text-sm text-white">Shab-e-Meraj (Coming Soon)</p>
+                </div>
             </div>
         </div>
-    </div>
+        <div class="text-center border-t border-slate-800 mt-10 pt-6 text-xs text-slate-600">
+            &copy; 2026-2050 islamiccalendar.in | Developed by Imam Jafar
+        </div>
+    </footer>
 
-    <!-- JavaScript Logic -->
+    <!-- Logic Script -->
     <script>
-        // --- 1. Data Store ---
-        
+        // --- CONFIG & DATA ---
         const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
         const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
         const daysRU = ["Itwar", "Peer", "Mangal", "Budh", "Jumeraat", "Juma", "Hafta"];
-
-        const hijriMonthsRU = [
-            "Muharram", "Safar", "Rabi-ul-Awal", "Rabi-uth-Thani", 
-            "Jumadi-ul-Awal", "Jumadi-uth-Thani", "Rajab", "Shaban", 
-            "Ramzan", "Shawwal", "Dhul-Qadah", "Dhul-Hijjah"
-        ];
-        
+        const hijriMonthsRU = ["Muharram", "Safar", "Rabi-ul-Awal", "Rabi-uth-Thani", "Jumadi-ul-Awal", "Jumadi-uth-Thani", "Rajab", "Shaban", "Ramzan", "Shawwal", "Dhul-Qadah", "Dhul-Hijjah"];
         const sakaMonthsRU = ["Chaitra", "Vaisakha", "Jyaistha", "Ashadha", "Sravana", "Bhadra", "Ashvina", "Kartika", "Agrahayana", "Pausha", "Magha", "Phalguna"];
 
-        // --- 2. Detailed Quran/Hadith Content (Roman Urdu) ---
+        // Rich Content: Quran/Hadith & Images
         const religiousDetails = {
             "Shab-e-Meraj": {
                 title: "Shab-e-Meraj (27 Rajab)",
-                desc: "Ye woh muqaddas raat hai jab Allah ne Pyare Nabi (SAW) ko asmanon ki sair karayi. Quran mein Surah Bani Israil mein zikr hai: 'Paak hai woh zaat jo le gayi apne bande ko raat ke ek hisse mein Masjid-e-Haram se Masjid-e-Aqsa tak.' Isi raat 5 waqt ki Namaz ka tohfa mila. Ise Jagrani aur ibadat mein guzarna chahiye.",
-                badge: "Jagrani (Worship Night)"
+                desc: "Ye woh muqaddas raat hai jab Allah ne Pyare Nabi (SAW) ko asmanon ki sair karayi. Quran mein Surah Bani Israil mein zikr hai. Isi raat 5 waqt ki Namaz ka tohfa mila. Ise 'Jagrani' aur ibadat mein guzarna chahiye.",
+                badge: "Jagrani",
+                img: "https://images.unsplash.com/photo-1565552629477-087c88086026?q=80&w=600"
             },
             "Shab-e-Baraat": {
                 title: "Shab-e-Baraat (15 Shaban)",
-                desc: "Ise 'Lailat-ul-Bara'at' yaani Maghfirat ki raat kehte hain. Hadith (Ibn Majah) mein hai ke is raat Allah Aasman-e-Dunya par nuzool farmata hai aur farmata hai: 'Kya hai koi maghfirat mangne wala ke main use baksh doon? Kya hai koi rizq mangne wala?' Ye raat tauba aur dua ki raat hai.",
-                badge: "Jagrani (Worship Night)"
+                desc: "Ise 'Lailat-ul-Bara'at' yaani Maghfirat ki raat kehte hain. Hadith (Ibn Majah) mein hai ke is raat Allah Aasman-e-Dunya par nuzool farmata hai. Ye raat tauba, astaghfar aur rizq mangne ki 'Jagrani' ki raat hai.",
+                badge: "Jagrani",
+                img: "https://images.unsplash.com/photo-1532375810709-75b1da00537c?q=80&w=600"
             },
             "Shab-e-Qadr": {
-                title: "Shab-e-Qadr / Laylatul Qadr",
-                desc: "Quran ki Surah Al-Qadr mein farmaya: 'Lailatul Qadr hazar mahino se behtar hai.' Is raat Farishte aur Jibreel (AS) utarte hain. Ye taaq raaton (21, 23, 25, 27, 29 Ramzan) mein talash ki jati hai. Ye sabse afzal Jagrani ki raat hai.",
-                badge: "Jagrani (Worship Night)"
+                title: "Lailatul Qadr (27 Ramzan Approx)",
+                desc: "Quran: 'Lailatul Qadr hazar mahino se behtar hai.' (Surah Al-Qadr). Ye raat Ramzan ki aakhri ashray ki taaq raaton mein talash ki jati hai. Ye sabse afzal 'Jagrani' ki raat hai.",
+                badge: "Most Sacred",
+                img: "https://images.unsplash.com/photo-1555677026-c225015e109d?q=80&w=600"
+            },
+            "Pehla Ramzan": {
+                title: "Mah-e-Ramzan Shuru",
+                desc: "Rehmat, Maghfirat aur Nijaat ka maheena. 'Ramzan woh maheena hai jisme Quran nazil kiya gaya.' (Surah Baqarah). Roza rakhna farz hai.",
+                badge: "Ramzan Mubarak",
+                img: "https://images.unsplash.com/photo-1587613990444-685d3dfd5a9d?q=80&w=600"
             },
             "Eid-ul-Fitr": {
                 title: "Eid-ul-Fitr (Meethi Eid)",
-                desc: "Ramzan ke rozon ka inam. Hadith mein hai ke Eid ke din Farishte raston par khade hokar nida dete hain ke 'Ae logon! Apne Rab ki taraf chalo jo bada Kareem hai.' Ye khushi aur shukr ka din hai.",
-                badge: "Eid Mubarak"
+                desc: "Ramzan ke rozon ka inam. 1st Shawwal. Ye khushi aur shukr ka din hai. Sadqa-e-Fitr ada karna lazim hai taake ghareeb bhi Eid mana sakein.",
+                badge: "Eid Mubarak",
+                img: "https://images.unsplash.com/photo-1580828343064-fde4fc206bc6?q=80&w=600"
             },
             "Eid-ul-Adha": {
-                title: "Eid-ul-Adha (Badi Eid)",
-                desc: "Ise 'Bade Nano ki Eid' ya Qurbani wali Eid bhi kehte hain. Ye Hazrat Ibrahim (AS) aur Hazrat Ismail (AS) ki azeem qurbani ki yaadgar hai. Quran (Surah As-Saffat) mein Allah ne farmaya: 'Humne ek azeem qurbani ke badle us (Ismail) ko bacha liya.' Ye din Allah ki raah mein kharch karne ka hai.",
-                badge: "Badi Eid (Qurbani)"
+                title: "Eid-ul-Adha (Bade Nano ki Eid)",
+                desc: "Ise 'Badi Eid' ya Qurbani ki Eid kehte hain. Ye Hazrat Ibrahim (AS) ki sunnat hai. 10 Dhul-Hijjah. Is din Allah ki raah mein janwar qurban kiya jata hai.",
+                badge: "Badi Eid",
+                img: "https://images.unsplash.com/photo-1547963339-e701920eb90c?q=80&w=600"
             },
             "Ashura": {
                 title: "Ashura (10 Muharram)",
-                desc: "Ye din tareekh mein bohot ahem hai. Isi din Hazrat Musa (AS) ko Firaun se nijat mili aur isi din Nawasa-e-Rasool Hazrat Imam Hussain (RA) ne Karbala mein haq ke liye Azeem Shahadat pesh ki. Is din ka roza rakhna sunnat hai.",
-                badge: "Azeem Din"
+                desc: "Shahadat Imam Hussain (RA) ka din. Ye din haq aur batil ke darmiyan farq karta hai. Is din ka roza rakhna bhi sunnat hai.",
+                badge: "Azeem Din",
+                img: "https://images.unsplash.com/photo-1579979728468-b8ce199277c0?q=80&w=600"
             },
             "Eid Milad-un-Nabi": {
                 title: "Eid Milad-un-Nabi (12 Rabi-ul-Awal)",
-                desc: "Huzoor-e-Akram (SAW) ki wiladat ba-sa'adat ka din. Ye din duniya ke liye rehmat bankar aaya. 'Humne aapko tamam jahanon ke liye rehmat bana kar bheja.' (Surah Al-Anbiya).",
-                badge: "Wiladat Mubarak"
+                desc: "Wiladat-e-Rasool (SAW). 'Humne aapko tamam jahanon ke liye rehmat bana kar bheja.' (Surah Al-Anbiya).",
+                badge: "Sarkar ki Aamad",
+                img: "https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?q=80&w=600"
             }
         };
 
-        // --- 3. Algorithms ---
-
+        // --- ALGORITHMS ---
+        // Hijri Calculation (Kuwaiti Algo - Standard)
         function gToHijri(date) {
-            let day = date.getDate();
-            let month = date.getMonth();
-            let year = date.getFullYear();
-
-            let m = month + 1;
-            let y = year;
+            let day = date.getDate(), month = date.getMonth(), year = date.getFullYear();
+            let m = month + 1, y = year;
             if (m < 3) { y -= 1; m += 12; }
-
-            let a = Math.floor(y / 100);
-            let b = 2 - a + Math.floor(a / 4);
+            let a = Math.floor(y / 100), b = 2 - a + Math.floor(a / 4);
             if (y < 1583) b = 0;
-            if (y == 1582) {
-                if (m > 10)  b = -10;
-                if (m == 10) { b = 0; if (day > 4) b = -10; }
-            }
-
+            if (y == 1582 && (m > 10 || (m == 10 && day > 4))) b = -10;
             let jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524;
             let b2 = 0;
-            if (jd > 2299160) {
-                let a2 = Math.floor((jd - 1867216.25) / 36524.25);
-                b2 = 1 + a2 - Math.floor(a2 / 4);
-            }
-            let bb = jd + b2 + 1524;
-            let cc = Math.floor((bb - 122.1) / 365.25);
-            let dd = Math.floor(365.25 * cc);
+            if (jd > 2299160) { let a2 = Math.floor((jd - 1867216.25) / 36524.25); b2 = 1 + a2 - Math.floor(a2 / 4); }
+            let bb = jd + b2 + 1524, cc = Math.floor((bb - 122.1) / 365.25), dd = Math.floor(365.25 * cc);
             let ee = Math.floor((bb - dd) / 30.6001);
             day = (bb - dd) - Math.floor(30.6001 * ee);
             month = ee - 1;
             if (ee > 13) { cc += 1; month = ee - 13; }
             year = cc - 4716;
-
-            let iyear = 10631. / 30.;
-            let epochastro = 1948084;
-            let shift1 = 8.01 / 60.;
-
-            let z = jd - epochastro;
-            let cyc = Math.floor(z / 10631.);
+            let iyear = 10631. / 30., epochastro = 1948084, shift1 = 8.01 / 60.;
+            let z = jd - epochastro, cyc = Math.floor(z / 10631.);
             z = z - 10631 * cyc;
-            let j = Math.floor((z - shift1) / iyear);
-            let iy = 30 * cyc + j;
+            let j = Math.floor((z - shift1) / iyear), iy = 30 * cyc + j;
             z = z - Math.floor(j * iyear + shift1);
             let im = Math.floor((z + 28.5001) / 29.5);
             if (im == 13) im = 12;
             let id = z - Math.floor(29.5001 * im - 29);
-
             return { day: id, month: im - 1, year: iy };
         }
 
-        function gToSaka(date) {
-            const startSaka = new Date(date.getFullYear(), 2, 22); 
-            const isLeap = (date.getFullYear() % 4 === 0 && date.getFullYear() % 100 !== 0) || (date.getFullYear() % 400 === 0);
-            if(isLeap) startSaka.setDate(21);
-            let sYear = date.getFullYear() - 78;
-            if (date < startSaka) sYear--;
-            let diff = Math.floor((date - startSaka) / (1000 * 60 * 60 * 24));
-            if(diff < 0) diff += 365;
-            let sMonthIdx = Math.floor(diff / 30.5) % 12;
-            let sDay = (diff % 30) + 1;
-            return { day: sDay, month: sakaMonthsRU[sMonthIdx], year: sYear };
-        }
-
-        // --- 4. Holiday Logic ---
-
+        // --- HOLIDAYS GENERATOR ---
         function getHolidaysForYear(year) {
             let holidays = {};
-            const add = (m, d, name, type, color, desc) => {
-                const k = `${year}-${m}-${d}`;
-                holidays[k] = { name, type, color, desc };
-            };
+            const add = (m, d, name, type, color, desc) => { holidays[`${year}-${m}-${d}`] = { name, type, color, desc }; };
 
-            // Gregorian Fixed
-            add(0, 26, "Republic Day", "National", "bg-blue-600", "Yaum-e-Jamhuriyah");
-            add(7, 15, "Independence Day", "National", "bg-blue-600", "Yaum-e-Azadi");
-            add(9, 2, "Gandhi Jayanti", "National", "bg-blue-600", "Gandhi Ki Paidaish");
-
-            // Hijri Calculated Events
-            // Map Hijri Month (0-11) & Day to specific events
+            // Hijri Events Mapping (Month: 0-11, Day)
             const targetHijri = [
-                { m: 0, d: 10, n: "Ashura", t: "Muslim", c: "bg-emerald-700", desc: "10 Muharram - Shahadat Imam Hussain (RA)" },
-                { m: 2, d: 12, n: "Eid Milad-un-Nabi", t: "Muslim", c: "bg-emerald-600", desc: "Wiladat-e-Rasool (SAW)" },
-                { m: 6, d: 27, n: "Shab-e-Meraj", t: "Jagrani", c: "bg-indigo-600", desc: "Meraj ki Raat - Ibadat ki Raat" },
-                { m: 7, d: 15, n: "Shab-e-Baraat", t: "Jagrani", c: "bg-indigo-500", desc: "Maghfirat ki Raat" },
-                { m: 8, d: 1,  n: "Pehla Ramzan", t: "Muslim", c: "bg-emerald-500", desc: "Ramzan Shuru" },
-                { m: 8, d: 27, n: "Shab-e-Qadr", t: "Jagrani", c: "bg-purple-600", desc: "Laylatul Qadr (Approx 27th)" },
-                { m: 9, d: 1,  n: "Eid-ul-Fitr", t: "Muslim", c: "bg-emerald-600", desc: "Meethi Eid" },
-                { m: 11, d: 10, n: "Eid-ul-Adha", t: "Muslim", c: "bg-emerald-800", desc: "Badi Eid (Qurbani)" }
+                { m: 0, d: 10, n: "Ashura", t: "Muslim", c: "bg-red-600", desc: "10 Muharram" },
+                { m: 2, d: 12, n: "Eid Milad-un-Nabi", t: "Muslim", c: "bg-emerald-600", desc: "Wiladat-e-Rasool" },
+                { m: 6, d: 27, n: "Shab-e-Meraj", t: "Jagrani", c: "bg-indigo-600", desc: "27 Rajab" },
+                { m: 7, d: 15, n: "Shab-e-Baraat", t: "Jagrani", c: "bg-indigo-500", desc: "15 Shaban" },
+                { m: 8, d: 1,  n: "Pehla Ramzan", t: "Muslim", c: "bg-emerald-500", desc: "Ramzan Start" },
+                { m: 8, d: 27, n: "Shab-e-Qadr", t: "Jagrani", c: "bg-purple-600", desc: "27 Ramzan" },
+                { m: 9, d: 1,  n: "Eid-ul-Fitr", t: "Muslim", c: "bg-emerald-600", desc: "1st Shawwal" },
+                { m: 11, d: 10, n: "Eid-ul-Adha", t: "Muslim", c: "bg-emerald-800", desc: "10 Dhul-Hijjah" }
             ];
 
-            const start = new Date(year, 0, 1);
-            const end = new Date(year, 11, 31);
-            
-            // Loop year to find dates
+            const start = new Date(year, 0, 1), end = new Date(year, 11, 31);
+            // Iterate entire year
             for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
                 const h = gToHijri(d);
                 targetHijri.forEach(tgt => {
+                    // Logic: If Hijri date matches target
                     if (h.month === tgt.m && h.day === tgt.d) {
                         add(d.getMonth(), d.getDate(), tgt.n, tgt.t, tgt.c, tgt.desc);
                     }
                 });
             }
-            
-            // Static Indian Holidays (Demo 2026)
-            if(year === 2026) {
-                add(2, 3, "Holi", "Hindu", "bg-pink-500", "Rangon ka tehwaar");
-                add(10, 8, "Diwali", "Hindu", "bg-orange-500", "Roshniyon ka tehwaar");
-            }
+            // Add Fixed National (Example 2026)
+            add(0, 26, "Republic Day", "National", "bg-blue-600", "National Holiday");
+            add(7, 15, "Independence Day", "National", "bg-blue-600", "National Holiday");
 
             return holidays;
         }
 
-        // --- 5. App Controller ---
-
+        // --- APP CONTROLLER ---
         const app = {
             currentYear: 2026,
             currentMonth: 0,
@@ -397,8 +448,10 @@
                     const opt = document.createElement('option');
                     opt.value = y;
                     opt.innerText = y;
+                    opt.className = "text-slate-800";
                     sel.appendChild(opt);
                 }
+                sel.value = 2026;
             },
 
             loadYearData(year) {
@@ -412,36 +465,33 @@
 
             changeMonth(delta) {
                 this.currentMonth += delta;
-                if (this.currentMonth > 11) {
-                    this.currentMonth = 0;
-                    this.currentYear++;
-                    this.loadYearData(this.currentYear);
-                    document.getElementById('yearSelect').value = this.currentYear;
-                } else if (this.currentMonth < 0) {
-                    this.currentMonth = 11;
-                    this.currentYear--;
-                    this.loadYearData(this.currentYear);
-                    document.getElementById('yearSelect').value = this.currentYear;
-                } else {
-                    this.renderCalendar();
-                }
+                if (this.currentMonth > 11) { this.currentMonth = 0; this.currentYear++; this.loadYearData(this.currentYear); }
+                else if (this.currentMonth < 0) { this.currentMonth = 11; this.currentYear--; this.loadYearData(this.currentYear); }
+                else this.renderCalendar();
+                document.getElementById('yearSelect').value = this.currentYear;
             },
 
             renderCalendar() {
                 const grid = document.getElementById('calendarGrid');
-                const monthLabel = document.getElementById('currentMonthLabel');
-                grid.innerHTML = '';
-                monthLabel.innerText = `${months[this.currentMonth]} ${this.currentYear}`;
+                // Header Hijri Month display logic (Approximate for 1st of month)
+                const monthStartHijri = gToHijri(new Date(this.currentYear, this.currentMonth, 1));
+                const monthEndHijri = gToHijri(new Date(this.currentYear, this.currentMonth, 28));
+                
+                document.getElementById('currentMonthLabel').innerText = `${months[this.currentMonth]} ${this.currentYear}`;
+                document.getElementById('currentHijriMonthLabel').innerText = `${hijriMonthsRU[monthStartHijri.month]} - ${hijriMonthsRU[monthEndHijri.month]} ${monthEndHijri.year}`;
 
+                grid.innerHTML = '';
                 const firstDay = new Date(this.currentYear, this.currentMonth, 1).getDay();
                 const daysInMonth = new Date(this.currentYear, this.currentMonth + 1, 0).getDate();
 
+                // Empty Slots
                 for (let i = 0; i < firstDay; i++) {
                     const empty = document.createElement('div');
-                    empty.className = 'h-20 md:h-24 bg-slate-50/50 rounded-lg';
+                    empty.className = 'bg-white h-20 md:h-28';
                     grid.appendChild(empty);
                 }
 
+                // Days
                 for (let d = 1; d <= daysInMonth; d++) {
                     const date = new Date(this.currentYear, this.currentMonth, d);
                     const key = `${this.currentYear}-${this.currentMonth}-${d}`;
@@ -449,38 +499,40 @@
                     const holiday = this.holidays[key];
                     
                     const cell = document.createElement('div');
-                    let baseClass = 'calendar-cell h-20 md:h-24 bg-white border border-slate-200 rounded-lg p-2 flex flex-col justify-between cursor-pointer relative overflow-hidden';
+                    let baseClass = 'calendar-cell bg-white h-20 md:h-28 p-1 md:p-2 flex flex-col justify-between cursor-pointer border-r border-b border-slate-100 relative';
                     
                     if (this.selectedDate && date.getTime() === this.selectedDate.getTime()) baseClass += ' selected';
                     if (holiday) {
                         baseClass += ' bg-slate-50';
-                        if (holiday.type === 'Muslim') baseClass += ' border-emerald-200 bg-emerald-50';
-                        else if (holiday.type === 'Jagrani') baseClass += ' border-indigo-200 bg-indigo-50';
-                        else if (holiday.type === 'National') baseClass += ' border-blue-100 bg-blue-50';
+                        if (holiday.type === 'Muslim') baseClass += ' bg-emerald-50';
+                        else if (holiday.type === 'Jagrani') baseClass += ' bg-indigo-50';
                     }
 
                     cell.className = baseClass;
-                    let dayNumClass = (date.getDay() === 5) ? 'text-emerald-600' : 'text-slate-700';
-                    let dots = holiday ? `<span class="holiday-dot ${holiday.color}" title="${holiday.name}"></span>` : '';
+                    let dayColor = (date.getDay() === 5) ? 'text-emerald-600' : 'text-slate-700';
+                    
+                    // Dot Logic
+                    let dots = '';
+                    if(holiday) dots = `<span class="h-2 w-2 rounded-full ${holiday.color} inline-block shadow-sm"></span>`;
 
                     cell.innerHTML = `
                         <div class="flex justify-between items-start">
-                            <span class="font-bold text-base md:text-lg ${dayNumClass}">${d}</span>
+                            <span class="font-bold text-base md:text-xl ${dayColor}">${d}</span>
                             ${dots}
                         </div>
-                        <div class="text-right mt-1">
-                            <span class="text-xs font-semibold text-slate-500 block">${h.day}</span>
-                            <span class="text-[10px] text-slate-400 block truncate">${hijriMonthsRU[h.month]}</span>
+                        <div class="text-right">
+                            <span class="text-xs font-bold text-slate-500 block">${h.day}</span>
+                            <span class="text-[9px] md:text-[10px] text-slate-400 block truncate leading-tight font-medium">${hijriMonthsRU[h.month]}</span>
                         </div>
                     `;
-
-                    cell.addEventListener('click', () => {
+                    cell.onclick = () => {
                         document.querySelectorAll('.calendar-cell.selected').forEach(el => el.classList.remove('selected'));
                         cell.classList.add('selected');
                         this.selectedDate = date;
                         this.updateDetailView(date);
-                    });
-
+                        // Smart Scroll for Mobile
+                        if(window.innerWidth < 1024) document.getElementById('details').scrollIntoView({behavior: 'smooth', block: 'start'});
+                    };
                     grid.appendChild(cell);
                 }
             },
@@ -490,57 +542,63 @@
                 const dayNameRU = daysRU[date.getDay()];
                 const mName = months[date.getMonth()];
                 
-                document.getElementById('detailDayName').innerHTML = `${dayName} <span class="text-sm font-normal text-slate-400">(${dayNameRU})</span>`;
-                document.getElementById('detailDateGregorian').innerText = `${date.getDate()} ${mName}`;
-                document.getElementById('detailYear').innerText = date.getFullYear();
+                document.getElementById('detailDayName').innerHTML = `${dayName} <span class="text-sm font-light opacity-80">(${dayNameRU})</span>`;
+                document.getElementById('detailDateGregorian').innerHTML = `${date.getDate()} <span class="font-bold">${mName}</span> ${date.getFullYear()}`;
 
                 const h = gToHijri(date);
                 document.getElementById('detailHijriEn').innerText = `${h.day} ${hijriMonthsRU[h.month]} ${h.year}`;
 
-                const s = gToSaka(date);
-                document.getElementById('detailSaka').innerText = `${s.day} ${s.month} ${s.year}`;
-
-                // Detailed Event Logic
                 const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
                 const ev = this.holidays[key];
                 const evContainer = document.getElementById('detailEvents');
-                
+                const detailImg = document.getElementById('detailImage');
+
+                // Default Image Mapping based on Hijri Month/Context if no event
+                let imgSrc = "https://images.unsplash.com/photo-1596627689139-38b9758cb441?q=80&w=600"; // General Mosque
+                if(h.month === 8) imgSrc = "https://images.unsplash.com/photo-1555677026-c225015e109d?q=80&w=600"; // Ramzan specific default
+
                 if (ev) {
-                    // Check if we have specific Quran/Hadith details
                     let detailedInfo = "";
-                    // Match partial name
+                    let isSpecial = false;
+                    
                     Object.keys(religiousDetails).forEach(k => {
-                        if (ev.name.includes(k)) {
+                        if (ev.name.includes(k) || (k === "Pehla Ramzan" && ev.name.includes("Ramzan"))) {
                             const info = religiousDetails[k];
+                            imgSrc = info.img;
+                            isSpecial = true;
                             detailedInfo = `
-                                <div class="mt-3 pt-3 border-t border-slate-200">
-                                    <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wide mb-2 inline-block">${info.badge}</span>
+                                <div class="mt-4 bg-emerald-50 p-4 rounded-xl border border-emerald-100 relative overflow-hidden">
+                                    <div class="absolute -right-4 -top-4 text-emerald-100 text-6xl opacity-20">☪</div>
+                                    <span class="bg-emerald-600 text-white text-[10px] px-2 py-1 rounded-full font-bold uppercase tracking-wide mb-2 inline-block shadow-sm">${info.badge}</span>
+                                    <h5 class="font-bold text-emerald-900 mb-2 text-lg">${info.title}</h5>
                                     <p class="text-sm text-slate-700 leading-relaxed text-justify">
-                                        <span class="font-bold text-emerald-800">Fazail:</span> 
-                                        ${info.desc}
+                                        <span class="font-bold text-emerald-800">Fazail:</span> ${info.desc}
                                     </p>
-                                </div>
-                            `;
+                                </div>`;
                         }
                     });
 
+                    detailImg.src = imgSrc;
+
                     evContainer.innerHTML = `
-                        <div class="p-4 bg-slate-50 rounded-lg border-l-4 ${ev.color.replace('bg-', 'border-')}">
-                            <h5 class="font-bold text-lg text-slate-800">${ev.name}</h5>
-                            <p class="text-xs text-slate-500 mt-1 uppercase tracking-wide font-bold">${ev.type} Event</p>
+                        <div class="p-4 bg-white rounded-xl border-l-4 ${ev.color.replace('bg-', 'border-')} shadow-sm ring-1 ring-slate-100">
+                            <h5 class="font-bold text-xl text-slate-800">${ev.name}</h5>
+                            <p class="text-xs text-slate-500 mt-1 uppercase font-bold tracking-wide">${ev.type} Event</p>
                             ${detailedInfo || `<p class="text-sm text-slate-600 mt-2">${ev.desc}</p>`}
                         </div>
                     `;
-                } else if (date.getDay() === 5) {
+                } else if (date.getDay() === 5) { // Juma
+                    detailImg.src = "https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?q=80&w=600";
                     evContainer.innerHTML = `
-                        <div class="p-4 bg-emerald-50 rounded-lg border-l-4 border-emerald-500">
-                            <h5 class="font-bold text-emerald-800">Juma Mubarak</h5>
+                        <div class="p-4 bg-emerald-50 rounded-xl border-l-4 border-emerald-500 shadow-sm">
+                            <h5 class="font-bold text-emerald-800 text-lg">Juma Mubarak</h5>
                             <p class="text-sm text-emerald-700 mt-2 leading-relaxed">
-                                "Juma ka din dino ka sardar hai." Is din Surah Kahf padhne ki aur Darood Sharif padhne ki bohot fazilat aayi hai.
+                                "Juma ka din dino ka sardar hai." Surah Kahf padhein aur Darood Sharif ki kasrat karein.
                             </p>
                         </div>`;
                 } else {
-                    evContainer.innerHTML = `<p class="text-sm text-slate-400 italic p-2">Aaj koi makhsoos tehwaar calendar mein nahi hai.</p>`;
+                    detailImg.src = imgSrc;
+                    evContainer.innerHTML = `<p class="text-sm text-slate-400 italic p-4 text-center border border-dashed border-slate-200 rounded-lg">Aaj koi khaas tehwaar calendar mein mark nahi hai.</p>`;
                 }
 
                 this.drawMoon(h.day);
@@ -549,39 +607,37 @@
             renderEidCards() {
                 const container = document.getElementById('eidCardsContainer');
                 container.innerHTML = '';
-
-                // Order of Importance for Cards
+                // Specific Order for cards
                 const importantKeys = ["Shab-e-Meraj", "Shab-e-Baraat", "Pehla Ramzan", "Shab-e-Qadr", "Eid-ul-Fitr", "Eid-ul-Adha", "Ashura"];
                 
-                let foundCount = 0;
-                // Sort by Date
                 Object.keys(this.holidays).sort().forEach(dateKey => {
                     const h = this.holidays[dateKey];
-                    // Check if this holiday is in our important list
-                    const matchedKey = importantKeys.find(k => h.name.includes(k));
+                    // Check logic for card display
+                    const matchedKey = importantKeys.find(k => h.name.includes(k) || (k === "Pehla Ramzan" && h.name.includes("Ramzan")));
                     
                     if (matchedKey) {
                         const [y, m, d] = dateKey.split('-');
                         const dateObj = new Date(y, m, d);
                         const hijri = gToHijri(dateObj);
                         
-                        // Determine badge color
-                        let badgeColor = "bg-emerald-100 text-emerald-700";
-                        if(h.type === "Jagrani") badgeColor = "bg-indigo-100 text-indigo-700";
-                        
+                        let cardImg = "https://images.unsplash.com/photo-1534237710431-e2fc698436d0?q=80&w=200"; // generic
+                        if(religiousDetails[matchedKey]) cardImg = religiousDetails[matchedKey].img;
+
                         const div = document.createElement('div');
-                        div.className = "bg-white p-3 rounded-lg shadow-sm border border-slate-100 hover:shadow-md transition cursor-pointer flex flex-col justify-between";
+                        div.className = "group bg-white p-3 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md hover:border-emerald-200 transition cursor-pointer flex gap-4 items-center";
                         div.innerHTML = `
-                            <div>
-                                <div class="flex justify-between items-start mb-1">
-                                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${badgeColor}">${h.type}</span>
-                                </div>
-                                <h4 class="font-bold text-slate-700 text-sm leading-tight">${h.name}</h4>
-                                <p class="text-xs text-slate-500 mt-1">${d} ${months[m]}</p>
+                            <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0">
+                                <img src="${cardImg}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
                             </div>
-                            <div class="mt-2 text-right border-t border-slate-50 pt-1">
-                                <p class="text-sm text-slate-800 font-bold">${hijri.day}</p>
-                                <p class="text-[10px] text-slate-400 uppercase tracking-wide">${hijriMonthsRU[hijri.month]}</p>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-bold text-slate-700 text-sm truncate group-hover:text-emerald-700 transition">${h.name}</h4>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="text-xs text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">${d} ${months[m]}</span>
+                                </div>
+                                <p class="text-[10px] font-bold text-emerald-600 mt-1 uppercase tracking-wide">${hijri.day} ${hijriMonthsRU[hijri.month]}</p>
+                            </div>
+                            <div class="text-slate-300 group-hover:text-emerald-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                             </div>
                         `;
                         div.onclick = () => {
@@ -589,10 +645,11 @@
                             this.renderCalendar();
                             this.selectedDate = new Date(y, m, d);
                             this.updateDetailView(this.selectedDate);
-                            document.getElementById('calendarGrid').scrollIntoView({behavior: 'smooth', block: 'center'});
+                            // Scroll logic for UX
+                            if(window.innerWidth < 1024) document.getElementById('details').scrollIntoView({behavior: 'smooth', block: 'start'});
+                            else window.scrollTo({ top: 0, behavior: 'smooth' });
                         };
                         container.appendChild(div);
-                        foundCount++;
                     }
                 });
             },
@@ -601,67 +658,38 @@
                 const canvas = document.getElementById('moonCanvas');
                 if (!canvas) return;
                 const ctx = canvas.getContext('2d');
-                const w = canvas.width;
-                const h = canvas.height;
+                const w = canvas.width, h = canvas.height;
                 ctx.clearRect(0,0,w,h);
-
-                let phase = 0;
-                if (hijriDay <= 15) phase = hijriDay / 15;
-                else phase = (30 - hijriDay) / 15;
-
-                ctx.beginPath();
-                ctx.arc(w/2, h/2, 25, 0, Math.PI * 2);
-                ctx.fillStyle = "#1e293b";
-                ctx.fill();
-
-                ctx.beginPath();
-                ctx.arc(w/2, h/2, 23, 0, Math.PI * 2);
-                ctx.fillStyle = "#fef08a";
-                ctx.globalAlpha = Math.max(0.15, phase);
-                ctx.fill();
-                ctx.globalAlpha = 1.0;
+                let phase = (hijriDay <= 15) ? hijriDay / 15 : (30 - hijriDay) / 15;
+                
+                // Draw Dark
+                ctx.beginPath(); ctx.arc(w/2, h/2, w/2 - 2, 0, Math.PI * 2); 
+                ctx.fillStyle = "#cbd5e1"; ctx.fill();
+                
+                // Draw Light (Phase)
+                ctx.beginPath(); ctx.arc(w/2, h/2, w/2 - 4, 0, Math.PI * 2); 
+                ctx.fillStyle = "#fef08a"; ctx.globalAlpha = Math.max(0.1, phase); ctx.fill(); ctx.globalAlpha = 1.0;
             },
 
             renderCharts() {
                 const ctx = document.getElementById('holidayChart').getContext('2d');
                 if(this.chartInstance) this.chartInstance.destroy();
-                
-                const counts = { Muslim: 0, Jagrani: 0, National: 0, Hindu: 0, Other: 0 };
+                const counts = { Muslim: 0, Jagrani: 0, National: 0 };
                 Object.values(this.holidays).forEach(h => {
                     if (counts[h.type] !== undefined) counts[h.type]++;
-                    else counts.Other++;
                 });
-
                 this.chartInstance = new Chart(ctx, {
                     type: 'doughnut',
                     data: {
-                        labels: Object.keys(counts),
-                        datasets: [{
-                            data: Object.values(counts),
-                            backgroundColor: [
-                                '#10b981', // Muslim
-                                '#4f46e5', // Jagrani (Indigo)
-                                '#2563eb', // National
-                                '#f97316', // Hindu
-                                '#94a3b8'
-                            ],
-                            borderWidth: 0
-                        }]
+                        labels: ['Islamic', 'Jagrani', 'National'],
+                        datasets: [{ data: Object.values(counts), backgroundColor: ['#10b981', '#4f46e5', '#2563eb'], borderWidth: 0 }]
                     },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } },
-                        layout: { padding: 10 }
-                    }
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } } } }
                 });
             }
         };
 
-        document.addEventListener('DOMContentLoaded', () => {
-            app.init();
-        });
-
+        document.addEventListener('DOMContentLoaded', () => app.init());
     </script>
 </body>
 </html>
